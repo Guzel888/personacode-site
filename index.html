@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PersonaCode — Predictive Self-Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A96E;
+    --gold-light: #E8D5A3;
+    --gold-dim: #8A6E42;
+    --bg: #07070D;
+    --bg-2: #0D0D18;
+    --bg-3: #121220;
+    --text: #F0EDE8;
+    --text-muted: #8A8A9E;
+    --border: rgba(201,169,110,0.15);
+    --border-bright: rgba(201,169,110,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── CANVAS ─── */
+  #canvas-bg {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; opacity: 0.45;
+  }
+  .wrapper { position: relative; z-index: 1; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 60px;
+    background: linear-gradient(to bottom, rgba(7,7,13,0.95) 0%, transparent 100%);
+    transition: backdrop-filter 0.3s, background 0.3s;
+  }
+  nav.scrolled {
+    backdrop-filter: blur(20px);
+    background: rgba(7,7,13,0.85);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-left { display: flex; flex-direction: column; gap: 4px; }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 600;
+    letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase;
+  }
+  .nav-tag {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+
+  /* ─── LANG SWITCHER ─── */
+  .lang-switcher {
+    display: flex; align-items: center; gap: 0;
+    border: 1px solid var(--border-bright);
+    overflow: hidden;
+  }
+  .lang-btn {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 8px 16px; cursor: pointer;
+    background: transparent; border: none;
+    color: var(--text-muted);
+    transition: background 0.25s, color 0.25s;
+    position: relative;
+  }
+  .lang-btn::after {
+    content: '';
+    position: absolute; right: 0; top: 20%; bottom: 20%;
+    width: 1px; background: var(--border-bright);
+  }
+  .lang-btn:last-child::after { display: none; }
+  .lang-btn.active {
+    background: rgba(201,169,110,0.15);
+    color: var(--gold);
+  }
+  .lang-btn:hover:not(.active) {
+    background: rgba(201,169,110,0.07);
+    color: var(--text);
+  }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; padding: 120px 40px 80px;
+    position: relative;
+  }
+  .hero-eyebrow {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 32px;
+    opacity: 0; animation: fadeUp 1s 0.2s forwards;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .hero-eyebrow::before,.hero-eyebrow::after {
+    content: ''; display: block; width: 40px; height: 1px; background: var(--gold-dim);
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(52px, 8vw, 110px); font-weight: 300;
+    line-height: 1.05; color: var(--text); margin-bottom: 12px;
+    opacity: 0; animation: fadeUp 1s 0.4s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(20px, 3vw, 32px); font-weight: 300; font-style: italic;
+    color: var(--text-muted); margin-bottom: 48px;
+    opacity: 0; animation: fadeUp 1s 0.6s forwards; max-width: 700px;
+  }
+  .hero-divider {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    margin: 0 auto 48px;
+    opacity: 0; animation: fadeUp 1s 0.7s forwards;
+  }
+  .hero-tagline {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(14px, 1.8vw, 18px); font-weight: 400;
+    color: var(--text-muted); max-width: 600px; line-height: 1.8;
+    opacity: 0; animation: fadeUp 1s 0.8s forwards; margin-bottom: 56px;
+  }
+  .hero-tagline strong { color: var(--text); font-weight: 500; }
+  .hero-cta-group {
+    display: flex; gap: 16px; align-items: center;
+    opacity: 0; animation: fadeUp 1s 1s forwards;
+    flex-wrap: wrap; justify-content: center;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn-primary {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--bg);
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    border: none; padding: 16px 40px; cursor: pointer;
+    text-decoration: none; display: inline-block; transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+  }
+  .btn-primary:hover::before { left: 100%; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(201,169,110,0.35); }
+  .btn-ghost {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); background: transparent; border: 1px solid var(--border-bright);
+    padding: 16px 40px; cursor: pointer; text-decoration: none;
+    display: inline-block; transition: all 0.3s;
+  }
+  .btn-ghost:hover { background: rgba(201,169,110,0.08); border-color: var(--gold); transform: translateY(-2px); }
+
+  /* ─── STATS ─── */
+  .stats-strip {
+    padding: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    margin: 0 60px;
+    opacity: 0; animation: fadeUp 1s 1.2s forwards;
+  }
+  .stat-item { background: var(--bg); padding: 36px 32px; text-align: center; }
+  .stat-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px; font-weight: 300; color: var(--gold); line-height: 1; margin-bottom: 8px;
+  }
+  .stat-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted);
+  }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 120px 60px; max-width: 1280px; margin: 0 auto; }
+  .section-eyebrow {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-eyebrow::after { content: ''; display: block; width: 30px; height: 1px; background: var(--gold-dim); }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(38px, 5vw, 64px); font-weight: 300; line-height: 1.1; margin-bottom: 24px;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .section-lead { font-size: 17px; color: var(--text-muted); max-width: 620px; line-height: 1.8; }
+
+  /* ─── REFRAME ─── */
+  .reframe-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); margin-top: 64px;
+  }
+  .reframe-col { background: var(--bg-2); padding: 52px; }
+  .reframe-col.highlight { background: linear-gradient(135deg, rgba(201,169,110,0.07), rgba(201,169,110,0.02)); }
+  .reframe-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 32px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .reframe-label.gold { color: var(--gold); border-color: var(--border-bright); }
+  .reframe-list { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+  .reframe-list li {
+    font-family: 'Space Grotesk', sans-serif; font-size: 15px;
+    color: var(--text-muted); padding-left: 20px; position: relative;
+  }
+  .reframe-list li::before { content: '—'; position: absolute; left: 0; color: var(--text-muted); opacity: 0.4; }
+  .reframe-list.gold-list li { color: var(--text); }
+  .reframe-list.gold-list li::before { content: '✦'; color: var(--gold); font-size: 10px; top: 4px; opacity: 1; }
+
+  /* ─── FEATURES ─── */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border); margin-top: 64px; border: 1px solid var(--border);
+  }
+  .feature-card {
+    background: var(--bg-2); padding: 52px 44px;
+    position: relative; overflow: hidden; transition: background 0.4s;
+  }
+  .feature-card:hover { background: var(--bg-3); }
+  .feature-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-number {
+    font-family: 'Cormorant Garamond', serif; font-size: 11px;
+    letter-spacing: 0.3em; color: var(--gold-dim); margin-bottom: 24px; display: block;
+  }
+  .feature-icon { width: 48px; height: 48px; margin-bottom: 28px; opacity: 0.8; }
+  .feature-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 28px;
+    font-weight: 400; margin-bottom: 16px; line-height: 1.2;
+  }
+  .feature-title em { color: var(--gold); font-style: italic; }
+  .feature-desc { font-size: 14px; color: var(--text-muted); line-height: 1.8; }
+  .feature-tag {
+    display: inline-block; margin-top: 28px;
+    font-family: 'Space Grotesk', sans-serif; font-size: 10px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid var(--border-bright); padding: 6px 14px;
+  }
+
+  /* ─── AUDIENCE ─── */
+  .audience-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 64px; }
+  .audience-card {
+    border: 1px solid var(--border); padding: 48px; background: var(--bg-2);
+    position: relative; transition: border-color 0.3s, transform 0.3s;
+  }
+  .audience-card:hover { border-color: var(--border-bright); transform: translateY(-4px); }
+  .audience-role {
+    font-family: 'Space Grotesk', sans-serif; font-size: 10px;
+    letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px;
+  }
+  .audience-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 32px;
+    font-weight: 300; margin-bottom: 20px; line-height: 1.2;
+  }
+  .audience-promise { font-size: 17px; font-weight: 500; color: var(--text); margin-bottom: 16px; line-height: 1.5; }
+  .audience-desc { font-size: 14px; color: var(--text-muted); line-height: 1.8; }
+  .audience-corner {
+    position: absolute; top: 28px; right: 28px;
+    font-family: 'Cormorant Garamond', serif; font-size: 60px;
+    color: var(--gold); opacity: 0.08; line-height: 1; font-weight: 300;
+  }
+
+  /* ─── MANIFESTO ─── */
+  .manifesto {
+    padding: 100px 60px;
+    background: linear-gradient(135deg, rgba(201,169,110,0.05) 0%, transparent 60%);
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .manifesto::before {
+    content: '❝'; position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+    font-family: 'Cormorant Garamond', serif; font-size: 120px;
+    color: var(--gold); opacity: 0.06; line-height: 1;
+  }
+  .manifesto-text {
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(28px, 4vw, 52px);
+    font-weight: 300; font-style: italic; line-height: 1.3;
+    max-width: 900px; margin: 0 auto 32px; color: var(--text);
+  }
+  .manifesto-text em { color: var(--gold); }
+  .manifesto-source {
+    font-family: 'Space Grotesk', sans-serif; font-size: 11px;
+    letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-muted);
+  }
+
+  /* ─── FOUNDER ─── */
+  .founder-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 80px; align-items: start; margin-top: 64px; }
+  .founder-frame { border: 1px solid var(--border-bright); padding: 3px; position: relative; }
+  .founder-img-placeholder {
+    background: linear-gradient(135deg, var(--bg-3), var(--bg-2));
+    aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .founder-img-placeholder::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 40%, rgba(201,169,110,0.12) 0%, transparent 70%);
+    z-index: 1;
+  }
+  .founder-photo {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center top;
+    display: block;
+  }
+  .founder-monogram {
+    font-family: 'Cormorant Garamond', serif; font-size: 120px; font-weight: 300;
+    color: var(--gold); opacity: 0.25; letter-spacing: -0.05em;
+  }
+  .founder-badge {
+    position: absolute; bottom: -20px; right: -20px;
+    background: var(--gold); color: var(--bg); padding: 12px 20px;
+    font-family: 'Space Grotesk', sans-serif; font-size: 10px;
+    letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600;
+  }
+  .founder-name {
+    font-family: 'Cormorant Garamond', serif; font-size: 48px;
+    font-weight: 300; line-height: 1.1; margin-bottom: 8px;
+  }
+  .founder-title {
+    font-family: 'Space Grotesk', sans-serif; font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 32px;
+  }
+  .founder-bio { font-size: 16px; color: var(--text-muted); line-height: 1.9; margin-bottom: 40px; }
+  .founder-bio strong { color: var(--text); font-weight: 500; }
+  .founder-credentials {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 40px;
+  }
+  .cred-item { background: var(--bg-2); padding: 20px 24px; display: flex; align-items: center; gap: 12px; }
+  .cred-dot { width: 6px; height: 6px; background: var(--gold); flex-shrink: 0; transform: rotate(45deg); }
+  .cred-text { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+
+  /* ─── PILOT ─── */
+  .pilot-block {
+    border: 1px solid var(--border-bright); padding: 64px;
+    background: linear-gradient(135deg, rgba(201,169,110,0.05) 0%, var(--bg-2) 100%);
+    margin-top: 64px; position: relative; overflow: hidden; text-align: center;
+  }
+  .pilot-block::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .pilot-label {
+    font-family: 'Space Grotesk', sans-serif; font-size: 10px;
+    letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold);
+    margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  }
+  .pilot-label::before,.pilot-label::after {
+    content: ''; display: block; width: 24px; height: 1px; background: var(--gold-dim);
+  }
+  .pilot-title {
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(36px, 4vw, 56px);
+    font-weight: 300; margin-bottom: 20px; line-height: 1.1;
+  }
+  .pilot-title em { font-style: italic; color: var(--gold); }
+  .pilot-desc { font-size: 16px; color: var(--text-muted); max-width: 580px; margin: 0 auto 48px; line-height: 1.8; }
+  .pilot-terms { display: flex; justify-content: center; gap: 40px; margin-bottom: 48px; flex-wrap: wrap; }
+  .pilot-term { text-align: center; }
+  .pilot-term-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 40px;
+    color: var(--gold); font-weight: 300; line-height: 1; margin-bottom: 4px;
+  }
+  .pilot-term-label {
+    font-family: 'Space Grotesk', sans-serif; font-size: 10px;
+    letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted);
+  }
+
+  /* ─── CONTACT ─── */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; margin-top: 64px; }
+  .contact-info-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 36px;
+    font-weight: 300; margin-bottom: 24px; line-height: 1.2;
+  }
+  .contact-info-desc { font-size: 15px; color: var(--text-muted); line-height: 1.8; margin-bottom: 40px; }
+  .contact-links { display: flex; flex-direction: column; gap: 16px; }
+  .contact-link {
+    display: flex; align-items: center; gap: 16px;
+    text-decoration: none; color: var(--text-muted); font-size: 14px;
+    transition: color 0.3s; padding: 16px 0; border-bottom: 1px solid var(--border);
+  }
+  .contact-link:hover { color: var(--gold); }
+  .contact-link-icon {
+    width: 36px; height: 36px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 14px; transition: border-color 0.3s, background 0.3s;
+  }
+  .contact-link:hover .contact-link-icon { border-color: var(--gold); background: rgba(201,169,110,0.08); color: var(--gold); }
+  .contact-form { display: flex; flex-direction: column; gap: 20px; }
+  .form-group { position: relative; }
+  .form-input,.form-textarea {
+    width: 100%; background: var(--bg-2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px;
+    padding: 16px 20px; outline: none; transition: border-color 0.3s; resize: none;
+  }
+  .form-input:focus,.form-textarea:focus { border-color: var(--border-bright); }
+  .form-input::placeholder,.form-textarea::placeholder { color: var(--text-muted); font-size: 13px; }
+  .form-textarea { min-height: 120px; }
+  .form-consent {
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 12px; color: var(--text-muted); line-height: 1.6;
+    cursor: pointer;
+  }
+  .form-consent input[type="checkbox"] {
+    appearance: none; -webkit-appearance: none;
+    width: 16px; height: 16px; min-width: 16px; margin-top: 1px;
+    border: 1px solid var(--border); background: transparent;
+    cursor: pointer; transition: border-color 0.3s, background 0.3s;
+  }
+  .form-consent input[type="checkbox"]:checked {
+    background: var(--gold); border-color: var(--gold);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-5' stroke='%2307070D' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-size: 10px; background-repeat: no-repeat; background-position: center;
+  }
+  .form-consent a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+  .form-consent a:hover { opacity: 0.8; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border); padding: 40px 60px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600;
+    letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase;
+  }
+  .footer-copy { font-size: 12px; color: var(--text-muted); letter-spacing: 0.05em; }
+  .footer-tagline { font-family: 'Cormorant Garamond', serif; font-size: 14px; font-style: italic; color: var(--text-muted); }
+  .footer-policy {
+    font-size: 11px; color: var(--text-muted); letter-spacing: 0.12em;
+    text-decoration: underline; text-underline-offset: 3px; transition: color 0.3s;
+  }
+  .footer-policy:hover { color: var(--gold); }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ─── KEYFRAMES ─── */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+  /* ─── SCROLL HINT ─── */
+  .scroll-hint {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; animation: fadeUp 1s 1.4s forwards;
+  }
+  .scroll-hint-label {
+    font-family: 'Space Grotesk', sans-serif; font-size: 9px;
+    letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-muted);
+  }
+  .scroll-hint-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--gold-dim), transparent); animation: pulse 2s infinite; }
+
+  /* ─── CURSOR GLOW ─── */
+  .cursor-glow {
+    position: fixed; width: 400px; height: 400px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.04) 0%, transparent 70%);
+    pointer-events: none; z-index: 0; transform: translate(-50%, -50%);
+    transition: left 0.08s, top 0.08s;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    section { padding: 80px 24px; }
+    .stats-strip { grid-template-columns: 1fr 1fr; margin: 0 24px; }
+    .reframe-grid,.features-grid,.audience-grid { grid-template-columns: 1fr; }
+    .founder-grid { grid-template-columns: 1fr; gap: 40px; }
+    .contact-grid { grid-template-columns: 1fr; gap: 48px; }
+    footer { flex-direction: column; gap: 16px; text-align: center; padding: 32px 24px; }
+    .pilot-block { padding: 40px 24px; }
+    .manifesto { padding: 60px 24px; }
+  }
+  @media (max-width: 600px) {
+    .stats-strip { grid-template-columns: 1fr; margin: 0 24px; }
+    .founder-credentials { grid-template-columns: 1fr; }
+    .pilot-terms { gap: 24px; }
+    .lang-btn { padding: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+<div class="cursor-glow" id="cursor-glow"></div>
+
+<div class="wrapper">
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <div class="nav-left">
+      <span class="nav-logo">PersonaCode</span>
+      <span class="nav-tag" data-i18n="nav_tag">Predictive Self-Intelligence</span>
+    </div>
+    <div class="lang-switcher">
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn active" onclick="setLang('ru')">RU</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero" style="max-width:100%; padding:0; margin:0;">
+    <div style="padding: 120px 40px 100px; display: flex; flex-direction: column; align-items: center; text-align: center;">
+      <div class="hero-eyebrow" data-i18n="hero_eyebrow">Predictive Self-Intelligence Platform</div>
+      <h1 class="hero-title">Persona<em>Code</em></h1>
+      <p class="hero-subtitle" data-i18n="hero_subtitle">Make the decision before it makes you.</p>
+      <div class="hero-divider"></div>
+      <p class="hero-tagline" data-i18n-html="hero_tagline">
+        The world's first platform where your personality profile is not the result —<br>
+        <strong>it's the starting point for simulating what happens next.</strong>
+      </p>
+      <div class="hero-cta-group">
+        <a href="#contact" class="btn-primary" data-i18n="cta_pilot">Get in Touch</a>
+        <a href="#product" class="btn-ghost" data-i18n="cta_explore">Explore the Platform</a>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <span class="scroll-hint-label" data-i18n="scroll_label">Scroll</span>
+      <div class="scroll-hint-line"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div style="background: var(--bg); padding: 0 0 80px;">
+    <div class="stats-strip reveal">
+      <div class="stat-item">
+        <div class="stat-number">3 000<span style="font-size:24px">+</span></div>
+        <div class="stat-label" data-i18n="stat1">Hours of consulting</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">90<span style="font-size:24px">%</span></div>
+        <div class="stat-label" data-i18n="stat2">Clients by referral</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">5</div>
+        <div class="stat-label" data-i18n="stat3">Countries: Russia · UAE · Israel · EU · Canada</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number" style="font-size:36px;padding-top:8px;" data-i18n="stat4_num">First</div>
+        <div class="stat-label" data-i18n="stat4">Predictive decision simulator of its kind</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANIFESTO -->
+  <div class="manifesto">
+    <p class="manifesto-text" data-i18n-html="manifesto_text">
+      "We are not in the category of <em>psychometrics</em>.<br>
+      We created a new category:<br>
+      <em>Predictive Self-Intelligence.</em>"
+    </p>
+    <p class="manifesto-source">PersonaCode · Product Strategy</p>
+  </div>
+
+  <!-- WHAT IS PERSONACODE -->
+  <section id="product">
+    <div class="reveal">
+      <div class="section-eyebrow" data-i18n="s1_eyebrow">The Problem We Solve</div>
+      <h2 class="section-title" data-i18n-html="s1_title">The market has tests.<br>We have <em>answers.</em></h2>
+      <p class="section-lead" data-i18n="s1_lead">
+        DISC, MBTI, Big Five — they all tell you who you are. PersonaCode tells you what will happen when you act. That's a fundamentally different product.
+      </p>
+    </div>
+    <div class="reframe-grid reveal reveal-delay-1">
+      <div class="reframe-col">
+        <div class="reframe-label" data-i18n="reframe_market_label">What the market offers today</div>
+        <ul class="reframe-list">
+          <li data-i18n="reframe_m1">Static snapshots of personality</li>
+          <li data-i18n="reframe_m2">Self-report assessments (biased by design)</li>
+          <li data-i18n="reframe_m3">Reports that sit in a drawer</li>
+          <li data-i18n="reframe_m4">Coaching platforms with no behavioral tracking</li>
+          <li data-i18n="reframe_m5">HR analytics disconnected from the individual</li>
+        </ul>
+      </div>
+      <div class="reframe-col highlight">
+        <div class="reframe-label gold" data-i18n="reframe_pc_label">What PersonaCode delivers</div>
+        <ul class="reframe-list gold-list">
+          <li data-i18n="reframe_p1">Dynamic behavioral model, updated in real time</li>
+          <li data-i18n="reframe_p2">Consequence simulation before decisions are made</li>
+          <li data-i18n="reframe_p3">A living profile that grows smarter with you</li>
+          <li data-i18n="reframe_p4">A 7-day change loop that turns insight into habit</li>
+          <li data-i18n="reframe_p5">One platform for HR intelligence and personal growth</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section style="padding-top: 0;">
+    <div class="reveal">
+      <div class="section-eyebrow" data-i18n="s2_eyebrow">Core Capabilities</div>
+      <h2 class="section-title" data-i18n-html="s2_title">Three engines.<br><em>One platform.</em></h2>
+    </div>
+    <div class="features-grid reveal reveal-delay-1">
+
+      <div class="feature-card">
+        <span class="feature-number">01</span>
+        <svg class="feature-icon" viewBox="0 0 48 48" fill="none">
+          <path d="M24 4L44 16V32L24 44L4 32V16L24 4Z" stroke="#C9A96E" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M24 4V44M4 16L44 16M4 32L44 32" stroke="#C9A96E" stroke-width="1" opacity="0.4"/>
+          <circle cx="24" cy="24" r="4" fill="#C9A96E" opacity="0.6"/>
+        </svg>
+        <h3 class="feature-title" data-i18n-html="f1_title"><em>Consequence</em><br>Simulator</h3>
+        <p class="feature-desc" data-i18n="f1_desc">
+          The only feature of its kind on the market. The user describes a decision — the platform builds a personalized month-by-month scenario of consequences based on their behavioral profile. Risk points, strengths, and a preventive plan — all before they commit.
+        </p>
+        <span class="feature-tag" data-i18n="f1_tag">No market equivalent</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-number">02</span>
+        <svg class="feature-icon" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="18" stroke="#C9A96E" stroke-width="1.5"/>
+          <circle cx="24" cy="24" r="10" stroke="#C9A96E" stroke-width="1" opacity="0.4"/>
+          <circle cx="24" cy="24" r="3" fill="#C9A96E"/>
+          <path d="M24 6V12M24 36V42M6 24H12M36 24H42" stroke="#C9A96E" stroke-width="1.5" opacity="0.5"/>
+        </svg>
+        <h3 class="feature-title" data-i18n-html="f2_title"><em>Adaptive</em><br>Behavioral Profile</h3>
+        <p class="feature-desc" data-i18n="f2_desc">
+          Not a test with a result. A living model that learns from actual behavior — not self-reports. The platform identifies patterns under pressure, in decisions, in relationships. It gets smarter with every interaction.
+        </p>
+        <span class="feature-tag" data-i18n="f2_tag">Real-time dynamics</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-number">03</span>
+        <svg class="feature-icon" viewBox="0 0 48 48" fill="none">
+          <path d="M8 24C8 15.2 15.2 8 24 8C32.8 8 40 15.2 40 24" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M40 24C40 32.8 32.8 40 24 40" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+          <path d="M24 40C19.6 40 16 32.8 16 24C16 15.2 19.6 8 24 8" stroke="#C9A96E" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+          <circle cx="24" cy="8" r="2.5" fill="#C9A96E"/>
+          <circle cx="40" cy="24" r="2.5" fill="#C9A96E" opacity="0.5"/>
+          <path d="M20 24H28M24 20V28" stroke="#C9A96E" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <h3 class="feature-title" data-i18n-html="f3_title"><em>7-Day</em><br>Change Loop</h3>
+        <p class="feature-desc" data-i18n="f3_desc">
+          The report is not the end — it's the beginning. A 7-day micro-action loop turns insight into measurable behavior change. One action per day, 2–5 minutes. After 3 months: quantified evidence of growth. The mechanism that drives retention.
+        </p>
+        <span class="feature-tag" data-i18n="f3_tag">High LTV by design</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- AUDIENCE -->
+  <section style="padding-top: 0;">
+    <div class="reveal">
+      <div class="section-eyebrow" data-i18n="s3_eyebrow">For Whom</div>
+      <h2 class="section-title" data-i18n-html="s3_title">One platform.<br><em>Precise</em> for each audience.</h2>
+    </div>
+    <div class="audience-grid reveal reveal-delay-1">
+
+      <div class="audience-card">
+        <div class="audience-corner">B2B</div>
+        <div class="audience-role" data-i18n="a1_role">HR Director · CHRO</div>
+        <div class="audience-title" data-i18n-html="a1_title">Reduce turnover.<br>See risks before they surface.</div>
+        <p class="audience-promise" data-i18n="a1_promise">"Predictive burnout analytics. ROI calculated in 15 minutes."</p>
+        <p class="audience-desc" data-i18n="a1_desc">PersonaCode gives HR departments a language CEOs understand — data, not intuition. Predictive risk indicators, team composition analytics, and evidence-backed hiring decisions. Not a tool for HR — a business argument for leadership.</p>
+      </div>
+
+      <div class="audience-card">
+        <div class="audience-corner">B2B</div>
+        <div class="audience-role" data-i18n="a2_role">CEO · Founder · Owner</div>
+        <div class="audience-title" data-i18n-html="a2_title">Hire right people.<br>Place them in right roles.</div>
+        <p class="audience-promise" data-i18n="a2_promise">"Not characteristics in a vacuum — behavioral forecast in your specific context."</p>
+        <p class="audience-desc" data-i18n="a2_desc">Every wrong hire costs 3–6 months of team productivity. PersonaCode shifts the decision point from "this felt right" to "the data said this." Simulate outcomes before signing an offer. Know the risk before it becomes a problem.</p>
+      </div>
+
+      <div class="audience-card">
+        <div class="audience-corner">B2C</div>
+        <div class="audience-role" data-i18n="a3_role">Individual at a Crossroads</div>
+        <div class="audience-title" data-i18n-html="a3_title">Know what happens —<br>before you decide.</div>
+        <p class="audience-promise" data-i18n="a3_promise">"A living map of yourself that updates as you grow."</p>
+        <p class="audience-desc" data-i18n="a3_desc">Career transition. Launching a business. A life decision that can't be undone. PersonaCode simulates the consequences of your specific choice, based on your specific behavioral profile. Not a test. A personal predictive advisor.</p>
+      </div>
+
+      <div class="audience-card">
+        <div class="audience-corner">B2B2C</div>
+        <div class="audience-role" data-i18n="a4_role">Coach · Consultant · Mentor</div>
+        <div class="audience-title" data-i18n-html="a4_title">Make your work measurable.<br>At last.</div>
+        <p class="audience-promise" data-i18n="a4_promise">"Access your client's change loop. See the behavioral shift in real time."</p>
+        <p class="audience-desc" data-i18n="a4_desc">The coach dashboard gives practitioners visibility into what they've never had before — evidence of progress. Track the 7-day loops, see behavioral shifts, and build your practice on data, not on self-reported outcomes.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOUNDER -->
+  <section>
+    <div class="reveal">
+      <div class="section-eyebrow" data-i18n="s4_eyebrow">The Founder</div>
+      <h2 class="section-title" data-i18n-html="s4_title">Built by someone who<br>has lived this <em>problem.</em></h2>
+    </div>
+    <div class="founder-grid">
+      <div class="founder-visual reveal">
+        <div class="founder-frame">
+          <div class="founder-img-placeholder">
+            <img src="guzel-portrait.jpg" alt="Guzel Valeeva" class="founder-photo"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <span class="founder-monogram" style="display:none; position:absolute;">GV</span>
+          </div>
+          <div class="founder-badge" data-i18n="founder_badge">Founder & CEO</div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-1">
+        <div class="founder-name">Guzel Valeeva</div>
+        <div class="founder-title" data-i18n="founder_title">Business Mentor · Strategist · Founder, PersonaCode</div>
+        <p class="founder-bio" data-i18n-html="founder_bio">
+          Guzel spent <strong>10+ years in senior management</strong> — scaling teams of up to 1,000 people across distributed territories, building performance assessment systems, and integrating AI tools into business operations. She was a <strong>business mentor at Sberbank</strong> and a CEO advisor at <strong>White Berets Solutions, Canada</strong>.<br><br>
+          PersonaCode was born from a precise observation: <strong>every consequential decision</strong> — in business, career, and life — is shaped by behavioral patterns people cannot see in themselves. The platform she is building is the tool she always needed.
+        </p>
+        <div class="founder-credentials">
+          <div class="cred-item"><div class="cred-dot"></div><span class="cred-text" data-i18n="cred1">Business Mentor, Sberbank</span></div>
+          <div class="cred-item"><div class="cred-dot"></div><span class="cred-text" data-i18n="cred2">CEO Advisor, Canada (White Berets)</span></div>
+          <div class="cred-item"><div class="cred-dot"></div><span class="cred-text" data-i18n="cred3">10+ years in executive management</span></div>
+          <div class="cred-item"><div class="cred-dot"></div><span class="cred-text" data-i18n="cred4">AI & speech analytics implementation</span></div>
+          <div class="cred-item"><div class="cred-dot"></div><span class="cred-text" data-i18n="cred5">Clients in Russia · UAE · Israel · EU</span></div>
+          <div class="cred-item"><div class="cred-dot"></div><span class="cred-text" data-i18n="cred6">3 000+ hours of consulting & mentoring</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="reveal">
+      <div class="section-eyebrow" data-i18n="s5_eyebrow">Let's Talk</div>
+      <h2 class="section-title" data-i18n-html="s5_title">Start a <em>conversation.</em></h2>
+    </div>
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="contact-info-title" data-i18n-html="contact_headline">We are here at the conference.<br>Find us.</div>
+        <p class="contact-info-desc" data-i18n="contact_desc">
+          Whether you represent an HR function, lead a company, or work as an independent coach — if you see the gap PersonaCode fills, let's spend 20 minutes together. No pitch decks. Just a real conversation.
+        </p>
+        <div class="contact-links">
+          <a href="mailto:nownextnewn3@gmail.com" class="contact-link">
+            <div class="contact-link-icon">✉</div>
+            nownextnewn3@gmail.com
+          </a>
+          <a href="https://t.me/guzelvaleevar" target="_blank" class="contact-link">
+            <div class="contact-link-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M21.8 2.1L1.4 9.9c-1.3.5-1.3 1.3-.2 1.6l5.1 1.6 11.8-7.4c.6-.3 1.1-.1.7.2L8.5 15.4l-.4 5.3c.6 0 .9-.3 1.2-.6l2.9-2.8 5.1 3.7c.9.5 1.6.2 1.8-.8l3.3-15.6c.3-1.3-.5-1.9-1.6-1.5z" fill="currentColor" opacity="0.8"/>
+              </svg>
+            </div>
+            <span data-i18n="tg_link">@guzelvaleevar · Telegram</span>
+          </a>
+          <a href="https://personacode.ai" target="_blank" class="contact-link">
+            <div class="contact-link-icon">◉</div>
+            personacode.ai
+          </a>
+        </div>
+      </div>
+      <div class="contact-form reveal reveal-delay-1">
+        <div class="form-group">
+          <input type="text" class="form-input" data-i18n-placeholder="form_name" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <input type="text" class="form-input" data-i18n-placeholder="form_company" placeholder="Company & role">
+        </div>
+        <div class="form-group">
+          <input type="email" class="form-input" data-i18n-placeholder="form_email" placeholder="Email address">
+        </div>
+        <div class="form-group">
+          <textarea class="form-textarea" data-i18n-placeholder="form_message" placeholder="What's your most pressing challenge in people decisions right now?"></textarea>
+        </div>
+        <label class="form-consent">
+          <input type="checkbox" id="consent-check" required>
+          <span id="consent-label" data-i18n-html="form_consent">I agree to the processing of personal data in accordance with the <a href="policy.html" target="_blank">Privacy Policy</a></span>
+        </label>
+        <button class="btn-primary" style="width:100%;text-align:center;" data-i18n="form_submit"
+          onclick="if(!document.getElementById('consent-check').checked){alert(currentLang==='ru'?'Пожалуйста, дайте согласие на обработку персональных данных.':'Please agree to the privacy policy before sending.'); return;} this.textContent = currentLang==='ru' ? 'Спасибо — свяжемся в течение 24 часов.' : 'Thank you — we will be in touch within 24 hours.'">
+          Send Message
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-logo">PersonaCode</span>
+    <span class="footer-tagline" data-i18n="footer_tagline">"Not who you are. What you will do."</span>
+    <span class="footer-copy">© 2026 PersonaCode · Guzel Valeeva</span>
+    <a href="policy.html" target="_blank" class="footer-policy" data-i18n="footer_policy">Privacy Policy</a>
+  </footer>
+
+</div>
+
+<script>
+// ── TRANSLATIONS ──
+const i18n = {
+  en: {
+    nav_tag:             "Predictive Self-Intelligence",
+    hero_eyebrow:        "Predictive Self-Intelligence Platform",
+    hero_subtitle:       "Make the decision before it makes you.",
+    hero_tagline:        "The world's first platform where your personality profile is not the result —<br><strong>it's the starting point for simulating what happens next.</strong>",
+    cta_pilot:           "Get in Touch",
+    cta_explore:         "Explore the Platform",
+    scroll_label:        "Scroll",
+    stat1:               "Hours of consulting",
+    stat2:               "Clients by referral",
+    stat3:               "Countries: Russia · UAE · Israel · EU · Canada",
+    stat4_num:           "First",
+    stat4:               "Predictive decision simulator of its kind",
+    manifesto_text:      '"We are not in the category of <em>psychometrics</em>.<br>We created a new category:<br><em>Predictive Self-Intelligence.</em>"',
+    s1_eyebrow:          "The Problem We Solve",
+    s1_title:            "The market has tests.<br>We have <em>answers.</em>",
+    s1_lead:             "DISC, MBTI, Big Five — they all tell you who you are. PersonaCode tells you what will happen when you act. That's a fundamentally different product.",
+    reframe_market_label:"What the market offers today",
+    reframe_m1:          "Static snapshots of personality",
+    reframe_m2:          "Self-report assessments (biased by design)",
+    reframe_m3:          "Reports that sit in a drawer",
+    reframe_m4:          "Coaching platforms with no behavioral tracking",
+    reframe_m5:          "HR analytics disconnected from the individual",
+    reframe_pc_label:    "What PersonaCode delivers",
+    reframe_p1:          "Dynamic behavioral model, updated in real time",
+    reframe_p2:          "Consequence simulation before decisions are made",
+    reframe_p3:          "A living profile that grows smarter with you",
+    reframe_p4:          "A 7-day change loop that turns insight into habit",
+    reframe_p5:          "One platform for HR intelligence and personal growth",
+    s2_eyebrow:          "Core Capabilities",
+    s2_title:            "Three engines.<br><em>One platform.</em>",
+    f1_title:            "<em>Consequence</em><br>Simulator",
+    f1_desc:             "The only feature of its kind on the market. The user describes a decision — the platform builds a personalized month-by-month scenario of consequences based on their behavioral profile. Risk points, strengths, and a preventive plan — all before they commit.",
+    f1_tag:              "No market equivalent",
+    f2_title:            "<em>Adaptive</em><br>Behavioral Profile",
+    f2_desc:             "Not a test with a result. A living model that learns from actual behavior — not self-reports. The platform identifies patterns under pressure, in decisions, in relationships. It gets smarter with every interaction.",
+    f2_tag:              "Real-time dynamics",
+    f3_title:            "<em>7-Day</em><br>Change Loop",
+    f3_desc:             "The report is not the end — it's the beginning. A 7-day micro-action loop turns insight into measurable behavior change. One action per day, 2–5 minutes. After 3 months: quantified evidence of growth. The mechanism that drives retention.",
+    f3_tag:              "High LTV by design",
+    s3_eyebrow:          "For Whom",
+    s3_title:            "One platform.<br><em>Precise</em> for each audience.",
+    a1_role:             "HR Director · CHRO",
+    a1_title:            "Reduce turnover.<br>See risks before they surface.",
+    a1_promise:          '"Predictive burnout analytics. ROI calculated in 15 minutes."',
+    a1_desc:             "PersonaCode gives HR departments a language CEOs understand — data, not intuition. Predictive risk indicators, team composition analytics, and evidence-backed hiring decisions. Not a tool for HR — a business argument for leadership.",
+    a2_role:             "CEO · Founder · Owner",
+    a2_title:            "Hire right people.<br>Place them in right roles.",
+    a2_promise:          '"Not characteristics in a vacuum — behavioral forecast in your specific context."',
+    a2_desc:             "Every wrong hire costs 3\u20136 months of team productivity. PersonaCode shifts the decision point from \u201cthis felt right\u201d to \u201cthe data said this.\u201d Simulate outcomes before signing an offer. Know the risk before it becomes a problem.",
+    a3_role:             "Individual at a Crossroads",
+    a3_title:            "Know what happens —<br>before you decide.",
+    a3_promise:          '"A living map of yourself that updates as you grow."',
+    a3_desc:             "Career transition. Launching a business. A life decision that can't be undone. PersonaCode simulates the consequences of your specific choice, based on your specific behavioral profile. Not a test. A personal predictive advisor.",
+    a4_role:             "Coach · Consultant · Mentor",
+    a4_title:            "Make your work measurable.<br>At last.",
+    a4_promise:          '"Access your client\'s change loop. See the behavioral shift in real time."',
+    a4_desc:             "The coach dashboard gives practitioners visibility into what they've never had before — evidence of progress. Track the 7-day loops, see behavioral shifts, and build your practice on data, not on self-reported outcomes.",
+    s4_eyebrow:          "The Founder",
+    s4_title:            "Built by someone who<br>has lived this <em>problem.</em>",
+    founder_badge:       "Founder & CEO",
+    founder_title:       "Business Mentor · Strategist · Founder, PersonaCode",
+    founder_bio:         "Guzel spent <strong>10+ years in senior management</strong> — scaling teams of up to 1,000 people across distributed territories, building performance assessment systems, and integrating AI tools into business operations. She was a <strong>business mentor at Sberbank</strong> and a CEO advisor at <strong>White Berets Solutions, Canada</strong>.<br><br>PersonaCode was born from a precise observation: <strong>every consequential decision</strong> — in business, career, and life — is shaped by behavioral patterns people cannot see in themselves. The platform she is building is the tool she always needed.",
+    cred1:               "Business Mentor, Sberbank",
+    cred2:               "CEO Advisor, Canada (White Berets)",
+    cred3:               "10+ years in executive management",
+    cred4:               "AI & speech analytics implementation",
+    cred5:               "Clients in Russia · UAE · Israel · EU",
+    cred6:               "3 000+ hours of consulting & mentoring",
+    pilot_badge:         "Conference Exclusive",
+    pilot_title:         "Become a <em>founding</em> partner.<br>Shape the product.",
+    pilot_desc:          "We are selecting a limited cohort of pilot companies. You gain first-mover advantage, priority access to the product roadmap, and custom pricing — in exchange for real data and candid feedback.",
+    pilot_t1:            "Team members",
+    pilot_t2:            "Weeks pilot",
+    pilot_t3:            "Obligation to continue",
+    pilot_cta:           "Request Your Pilot Slot",
+    s5_eyebrow:          "Let's Talk",
+    s5_title:            "Start a <em>conversation.</em>",
+    contact_headline:    "Ready to talk?<br>Reach out directly.",
+    contact_desc:        "Whether you represent an HR function, lead a company, or work as an independent coach — if you see the gap PersonaCode fills, let's spend 20 minutes together. No pitch decks. Just a real conversation.",
+    tg_link:             "@guzelvaleevar · Telegram",
+    form_name:           "Your name",
+    form_company:        "Company & role",
+    form_email:          "Email address",
+    form_message:        "What's your most pressing challenge in people decisions right now?",
+    form_submit:         "Send Message",
+    form_consent:        'I agree to the processing of personal data in accordance with the <a href="policy.html" target="_blank">Privacy Policy</a>',
+    footer_tagline:      '"Not who you are. What you will do."',
+    footer_policy:       "Privacy Policy",
+  },
+  ru: {
+    nav_tag:             "Предиктивный интеллект о себе",
+    hero_eyebrow:        "Платформа предиктивного интеллекта",
+    hero_subtitle:       "Примите решение до того, как оно примет вас.",
+    hero_tagline:        "Первая в мире платформа, где ваш личностный профиль — не результат,<br><strong>а отправная точка для симуляции того, что будет дальше.</strong>",
+    cta_pilot:           "Написать",
+    cta_explore:         "Узнать о платформе",
+    scroll_label:        "Листайте",
+    stat1:               "Часов консультирования",
+    stat2:               "Клиентов — по рекомендации",
+    stat3:               "Страны: Россия · ОАЭ · Израиль · Европа · Канада",
+    stat4_num:           "Первые",
+    stat4:               "Предиктивный симулятор решений — без аналогов",
+    manifesto_text:      '«Мы не в категории <em>психометрики</em>.<br>Мы создали новую категорию:<br><em>Predictive Self-Intelligence.</em>»',
+    s1_eyebrow:          "Проблема, которую мы решаем",
+    s1_title:            "У рынка есть тесты.<br>У нас — <em>ответы.</em>",
+    s1_lead:             "DISC, MBTI, Big Five — все они говорят, кто вы. PersonaCode говорит, что произойдёт, когда вы действуете. Это принципиально другой продукт.",
+    reframe_market_label:"Что предлагает рынок сегодня",
+    reframe_m1:          "Статичные снимки личности",
+    reframe_m2:          "Анкеты на основе самооценки (систематически искажённые)",
+    reframe_m3:          "Отчёты, которые лежат в ящике стола",
+    reframe_m4:          "Коучинговые платформы без трекинга поведения",
+    reframe_m5:          "HR-аналитика, оторванная от конкретного человека",
+    reframe_pc_label:    "Что даёт PersonaCode",
+    reframe_p1:          "Динамическая поведенческая модель, обновляемая в реальном времени",
+    reframe_p2:          "Симуляция последствий до принятия решения",
+    reframe_p3:          "Живой профиль, который умнеет вместе с вами",
+    reframe_p4:          "7-дневная петля изменения: из инсайта — в привычку",
+    reframe_p5:          "Одна платформа для HR-аналитики и личностного роста",
+    s2_eyebrow:          "Ключевые функции",
+    s2_title:            "Три движка.<br><em>Одна платформа.</em>",
+    f1_title:            "<em>Consequence</em><br>Simulator",
+    f1_desc:             "Единственная функция такого рода на рынке. Пользователь описывает решение — платформа строит персонализированный сценарий последствий по месяцам на основе его поведенческого профиля. Точки риска, сильные стороны, превентивный план — всё до того, как решение принято.",
+    f1_tag:              "Аналогов на рынке нет",
+    f2_title:            "<em>Адаптивный</em><br>поведенческий профиль",
+    f2_desc:             "Не тест с результатом. Живая модель, которая учится на реальном поведении — не на анкетах. Платформа выявляет паттерны под давлением, в решениях, в отношениях. И с каждым взаимодействием становится точнее.",
+    f2_tag:              "Динамика в реальном времени",
+    f3_title:            "<em>7-дневная</em><br>петля изменения",
+    f3_desc:             "Отчёт — это не конец продукта, а начало. 7-дневная программа микродействий превращает инсайт в измеримое поведенческое изменение. Одно действие в день, 2–5 минут. Через 3 месяца — доказательство реального роста. Механизм, который удерживает пользователя.",
+    f3_tag:              "Высокий LTV — заложен в продукт",
+    s3_eyebrow:          "Для кого",
+    s3_title:            "Одна платформа.<br><em>Точная</em> для каждой аудитории.",
+    a1_role:             "HR-директор · CHRO",
+    a1_title:            "Снизьте текучку.<br>Увидьте риски заранее.",
+    a1_promise:          '«Предиктивная аналитика выгорания. ROI считается за 15 минут.»',
+    a1_desc:             "PersonaCode даёт HR-департаментам язык, который понимают CEO — данные, а не ощущения. Предиктивные индикаторы рисков, аналитика состава команды и найм, основанный на доказательствах. Не инструмент для HR — аргумент для руководства.",
+    a2_role:             "CEO · Основатель · Собственник",
+    a2_title:            "Нанимайте правильных людей.<br>Ставьте на нужные роли.",
+    a2_promise:          '«Не характеристики в вакуум — прогноз поведения в вашем конкретном контексте.»',
+    a2_desc:             "Каждый неудачный найм стоит 3–6 месяцев производительности команды. PersonaCode смещает точку принятия решения: не «показалось подходящим», а «данные говорят вот что». Симулируйте результат до подписания оффера. Знайте о рисках до того, как они стали проблемой.",
+    a3_role:             "Человек на развилке",
+    a3_title:            "Узнайте, что будет —<br>до того как решить.",
+    a3_promise:          '«Живая карта себя, которая обновляется вместе с вами.»',
+    a3_desc:             "Смена карьеры. Запуск бизнеса. Жизненное решение, которое нельзя отменить. PersonaCode симулирует последствия вашего конкретного выбора, основываясь на вашем конкретном поведенческом профиле. Не тест. Личный предиктивный советник.",
+    a4_role:             "Коуч · Консультант · Ментор",
+    a4_title:            "Сделайте свою работу<br>измеримой. Наконец.",
+    a4_promise:          '«Доступ к петле изменения клиента. Видите поведенческий сдвиг в реальном времени.»',
+    a4_desc:             "Дашборд коуча даёт практикам то, чего у них никогда не было — доказательства прогресса. Отслеживайте 7-дневные петли, видите поведенческие сдвиги и стройте практику на данных, а не на самоотчётах клиентов.",
+    s4_eyebrow:          "Основатель",
+    s4_title:            "Создано тем, кто жил<br>этой <em>проблемой.</em>",
+    founder_badge:       "Основатель и CEO",
+    founder_title:       "Бизнес-ментор · Стратег · Основатель PersonaCode",
+    founder_bio:         "Гузель провела <strong>10+ лет в топ-менеджменте</strong> — масштабировала команды до 1000 человек на распределённых территориях, строила системы оценки эффективности и внедряла ИИ-инструменты в бизнес-процессы. Была <strong>бизнес-ментором Сбербанка</strong> и советником CEO в <strong>White Berets Solutions, Канада</strong>.<br><br>PersonaCode родился из точного наблюдения: <strong>каждое важное решение</strong> — в бизнесе, карьере и жизни — определяется поведенческими паттернами, которые человек не видит в себе. Платформа, которую она строит — это инструмент, который ей всегда был нужен.",
+    cred1:               "Бизнес-ментор Сбербанка",
+    cred2:               "Советник CEO, Канада (White Berets)",
+    cred3:               "10+ лет в управлении на топ-уровне",
+    cred4:               "Внедрение ИИ и речевой аналитики",
+    cred5:               "Клиенты в России · ОАЭ · Израиле · Европе",
+    cred6:               "3 000+ часов консультирования и менторинга",
+    pilot_badge:         "Только для участников конференции",
+    pilot_title:         "Станьте <em>партнёром-основателем</em>.<br>Формируйте продукт.",
+    pilot_desc:          "Мы отбираем ограниченный круг пилотных компаний. Вы получаете преимущество первого хода, приоритетный доступ к роадмапу и индивидуальные условия — в обмен на реальные данные и честную обратную связь.",
+    pilot_t1:            "Участников команды",
+    pilot_t2:            "Недели пилота",
+    pilot_t3:            "Обязательств продолжать",
+    pilot_cta:           "Запросить место в пилоте",
+    s5_eyebrow:          "Поговорим",
+    s5_title:            "Начните <em>разговор.</em>",
+    contact_headline:    "Готовы обсудить?<br>Напишите напрямую.",
+    contact_desc:        "Если вы представляете HR-функцию, руководите компанией или работаете как независимый коуч — и видите разрыв, который закрывает PersonaCode — давайте проведём 20 минут вместе. Без презентаций. Просто честный разговор.",
+    tg_link:             "@guzelvaleevar · Telegram",
+    form_name:           "Ваше имя",
+    form_company:        "Компания и должность",
+    form_email:          "Email адрес",
+    form_message:        "Какая проблема в работе с людьми сейчас для вас наиболее острая?",
+    form_submit:         "Отправить сообщение",
+    form_consent:        'Я согласен(а) на обработку персональных данных в соответствии с <a href="policy.html" target="_blank">Политикой конфиденциальности</a>',
+    footer_tagline:      '«Не кто вы. А что вы сделаете.»',
+    footer_policy:       "Политика конфиденциальности",
+  }
+};
+
+let currentLang = 'ru';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+
+  // Update button states
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.toLowerCase() === lang);
+  });
+
+  // Update text nodes
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[lang][key] !== undefined) el.textContent = i18n[lang][key];
+  });
+
+  // Update innerHTML nodes (support <em>, <strong>, <br>)
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.getAttribute('data-i18n-html');
+    if (i18n[lang][key] !== undefined) el.innerHTML = i18n[lang][key];
+  });
+
+  // Update placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (i18n[lang][key] !== undefined) el.placeholder = i18n[lang][key];
+  });
+}
+
+// Запуск на русском по умолчанию
+setLang('ru');
+
+// ── Canvas starfield ──
+const canvas = document.getElementById('canvas-bg');
+const ctx = canvas.getContext('2d');
+let W, H, stars = [];
+
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+function initStars() {
+  stars = [];
+  for (let i = 0; i < 120; i++) {
+    stars.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.2+0.2,
+      a: Math.random(), speed: Math.random()*0.003+0.001, phase: Math.random()*Math.PI*2 });
+  }
+}
+
+function drawStars(ts) {
+  ctx.clearRect(0, 0, W, H);
+  stars.forEach(s => {
+    const alpha = s.a * (0.4 + 0.6 * Math.sin(ts * s.speed + s.phase));
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(201,169,110,${alpha})`; ctx.fill();
+  });
+  ctx.strokeStyle = 'rgba(201,169,110,0.025)'; ctx.lineWidth = 1;
+  for (let c = 1; c < 6; c++) { ctx.beginPath(); ctx.moveTo(W/6*c,0); ctx.lineTo(W/6*c,H); ctx.stroke(); }
+  for (let r = 1; r < 8; r++) { ctx.beginPath(); ctx.moveTo(0,H/8*r); ctx.lineTo(W,H/8*r); ctx.stroke(); }
+}
+
+resize(); initStars(); requestAnimationFrame(function loop(ts){ drawStars(ts*0.001); requestAnimationFrame(loop); });
+window.addEventListener('resize', () => { resize(); initStars(); });
+
+// ── Cursor glow ──
+const glow = document.getElementById('cursor-glow');
+document.addEventListener('mousemove', e => { glow.style.left = e.clientX+'px'; glow.style.top = e.clientY+'px'; });
+
+// ── Nav scroll ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── Scroll reveal ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── Animated counters ──
+function animateCounter(el, target, suffix) {
+  const dur = 1800, start = performance.now();
+  (function tick(now) {
+    const p = Math.min((now-start)/dur,1), e = 1-Math.pow(1-p,3);
+    el.textContent = Math.round(e*target).toLocaleString()+suffix;
+    if (p<1) requestAnimationFrame(tick);
+  })(start);
+}
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const nums = e.target.querySelectorAll('.stat-number');
+      if (nums[0]) animateCounter(nums[0], 3000, '+');
+      if (nums[1]) animateCounter(nums[1], 90, '%');
+      statsObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+const strip = document.querySelector('.stats-strip');
+if (strip) statsObs.observe(strip);
+</script>
+</body>
+</html>
